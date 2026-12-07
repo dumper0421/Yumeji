@@ -17,7 +17,7 @@ public class ItemSlot : MonoBehaviour
     {
         Data = data;
         Count = count;
-        NameText.text = data.ItemName;
+        UITextLocalizer.SetText(NameText, data.ItemName); // 표시만 번역. 아이템 이름(한국어)은 로직 키라 그대로 둔다
         IconImage.sprite = ResourceManager.Instance.Load<Sprite>("ItemIcon/" + data.ItemName);
         UpdateCountText();
         gameObject.SetActive(true);
@@ -57,7 +57,7 @@ public class ItemSlot : MonoBehaviour
     {
         Data = null;
         Count = 0;
-        NameText.text = string.Empty;
+        UITextLocalizer.SetText(NameText, string.Empty);
         ItemCountText.text = string.Empty;
         IconImage.sprite = null;
         gameObject.SetActive(false);

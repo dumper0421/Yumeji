@@ -49,7 +49,7 @@ public class SaveSlot : MonoBehaviour
         if (hasData)
         {
             slotName_.text = SlotIndex.ToString();
-            sequenceNum_.text = GameManager.Instance.GetSequenceNameByNum(data.SequenceNum);
+            UITextLocalizer.SetText(sequenceNum_, GameManager.Instance.GetSequenceNameByNum(data.SequenceNum));
             playTime_.text = data.PlayTime;
             characterIcons_[0].sprite = ResourceManager.Instance.Load<Sprite>("CharactersIcon/" + data.CharacterName+"Icon");
             

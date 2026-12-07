@@ -194,7 +194,7 @@ public class InventoryManager : Singleton<InventoryManager>
 
         CurrentSelectIndex = next;
         if (DescriptionText != null)
-            DescriptionText.text = _slots[CurrentSelectIndex].GetItemData().Description;
+            UITextLocalizer.SetText(DescriptionText, _slots[CurrentSelectIndex].GetItemData().Description);
         if (SelectBorder != null)
         {
             SelectBorder.transform.SetParent(_slots[CurrentSelectIndex].transform);
@@ -244,7 +244,7 @@ public class InventoryManager : Singleton<InventoryManager>
 
         if (targetIndex == 0)
         {
-            if (DescriptionText != null) DescriptionText.text = string.Empty;
+            if (DescriptionText != null) UITextLocalizer.SetText(DescriptionText, string.Empty);
             if (SelectBorder != null) SelectBorder.gameObject.SetActive(false);
         }
         else
@@ -261,7 +261,7 @@ public class InventoryManager : Singleton<InventoryManager>
         CurrentSelectIndex = newIndex;
 
         if (DescriptionText != null)
-            DescriptionText.text = _slots[newIndex].GetItemData().Description;
+            UITextLocalizer.SetText(DescriptionText, _slots[newIndex].GetItemData().Description);
 
         if (SelectBorder != null)
         {

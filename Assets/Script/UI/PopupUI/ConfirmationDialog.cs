@@ -74,14 +74,14 @@ public class ConfirmationDialog : PopupUI
 
     public void SetButtonText(string denyText , string confirmText)
     {
-        denyButton_.GetComponentInChildren<TextMeshProUGUI>().text = denyText;
-        confirmButton_.GetComponentInChildren<TextMeshProUGUI>().text = confirmText;
+        UITextLocalizer.SetText(denyButton_.GetComponentInChildren<TextMeshProUGUI>(), denyText);
+        UITextLocalizer.SetText(confirmButton_.GetComponentInChildren<TextMeshProUGUI>(), confirmText);
     }
 
 
     public void SetContentText(string contentText)
     {
-        contentTMP_.text = contentText; 
+        UITextLocalizer.SetText(contentTMP_, contentText); 
     }
 
     void UpdateButtonColors()
