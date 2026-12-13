@@ -15,6 +15,15 @@ public class DialogueOption
     public string nextId;
     public bool hasIntermediateAction;
     public string requiresItem;
+
+    /// <summary>언어 코드 → 번역문. 번역 시트에서 채워진다. (JSON에는 저장되지 않음)</summary>
+    [NonSerialized] public Dictionary<string, string> translations;
+
+    /// <summary>화면에 표시할 문구. text(한국어 원문)는 분기용 키로 그대로 유지된다.</summary>
+    public string DisplayText => LocalizationManager.Resolve(translations, text);
+
+    /// <summary>현재 언어 번역문으로 표시되는지 (폰트 교체 판단용)</summary>
+    public bool IsTranslated => LocalizationManager.HasTranslation(translations);
 }
 
 /// <summary>
@@ -27,6 +36,15 @@ public class DialogueLine
     public bool showPortrait;
     public string nextId;
     public string imageName; // Resources/DialogueImages/ 폴더 기준 이미지 이름
+
+    /// <summary>언어 코드 → 번역문. 번역 시트에서 채워진다. (JSON에는 저장되지 않음)</summary>
+    [NonSerialized] public Dictionary<string, string> translations;
+
+    /// <summary>화면에 표시할 문구 (현재 언어 번역, 없으면 한국어 원문)</summary>
+    public string DisplayText => LocalizationManager.Resolve(translations, text);
+
+    /// <summary>현재 언어 번역문으로 표시되는지 (폰트 교체 판단용)</summary>
+    public bool IsTranslated => LocalizationManager.HasTranslation(translations);
 }
 
 /// <summary>
@@ -171,6 +189,7 @@ public class DialogueManager : MonoBehaviour
     private bool isTyping = false;
     private string typingFullText = "";
     private Image dialoguePanelImage;
+    private TMP_FontAsset dialogueBaseFont; // 원래 대사 폰트 (번역 줄은 언어별 폰트로 교체)
 
     void Awake()
     {
@@ -180,6 +199,7 @@ public class DialogueManager : MonoBehaviour
         if (displayImage != null)
             displayImage.gameObject.SetActive(false);
         dialoguePanelImage = dialoguePanel.GetComponent<Image>();
+        dialogueBaseFont = dialogueText.font;
 
         _portraitMap = new Dictionary<string, Sprite>();
         foreach (var info in speakerInfos)
@@ -363,7 +383,8 @@ public class DialogueManager : MonoBehaviour
 
             // 텍스트 타자기 시작
             OnDialogueAction?.Invoke(_current.id);
-            StartTypingLine(currentLine.text ?? "");
+            LocalizationFonts.Apply(dialogueText, dialogueBaseFont, currentLine.IsTranslated);
+            StartTypingLine(currentLine.DisplayText ?? "");
 
             return;
         }
@@ -525,7 +546,10 @@ public class DialogueManager : MonoBehaviour
                 continue;
 
             var btn = Instantiate(buttonPrefab, optionPanel);
-            btn.GetComponentInChildren<TextMeshProUGUI>().text = opt.text;
+            // 표시는 번역문, 이벤트(OnOptionSelected)에는 한국어 원문을 넘겨 컨트롤러 분기를 유지
+            var label = btn.GetComponentInChildren<TextMeshProUGUI>();
+            label.text = opt.DisplayText;
+            LocalizationFonts.Apply(label, label.font, opt.IsTranslated); // 새로 만든 버튼이라 label.font = 원래 폰트
 
             btn.onClick.AddListener(() =>
             {
